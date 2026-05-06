@@ -1,0 +1,597 @@
+<!DOCTYPE html>  
+  
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Luminous Flow</title>  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>  
+    <link rel="preconnect" href="https://fonts.googleapis.com">  
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">  
+    <style>  
+        :root {  
+            --anthropic-dark: #141413;  
+            --anthropic-light: #faf9f5;  
+            --anthropic-mid-gray: #b0aea5;  
+            --anthropic-light-gray: #e8e6dc;  
+            --anthropic-orange: #d97757;  
+        }  
+  
+```  
+    * {  
+        margin: 0;  
+        padding: 0;  
+        box-sizing: border-box;  
+    }  
+  
+    body {  
+        font-family: 'Poppins', sans-serif;  
+        background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);  
+        min-height: 100vh;  
+        color: var(--anthropic-dark);  
+    }  
+  
+    .container {  
+        display: flex;  
+        min-height: 100vh;  
+        padding: 20px;  
+        gap: 20px;  
+    }  
+  
+    .sidebar {  
+        width: 320px;  
+        flex-shrink: 0;  
+        background: rgba(255, 255, 255, 0.95);  
+        backdrop-filter: blur(10px);  
+        padding: 24px;  
+        border-radius: 12px;  
+        box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);  
+        overflow-y: auto;  
+    }  
+  
+    .sidebar h1 {  
+        font-family: 'Lora', serif;  
+        font-size: 24px;  
+        font-weight: 500;  
+        color: var(--anthropic-dark);  
+        margin-bottom: 8px;  
+    }  
+  
+    .sidebar .subtitle {  
+        color: var(--anthropic-mid-gray);  
+        font-size: 14px;  
+        margin-bottom: 32px;  
+        line-height: 1.4;  
+    }  
+  
+    .control-section {  
+        margin-bottom: 32px;  
+    }  
+  
+    .control-section h3 {  
+        font-size: 16px;  
+        font-weight: 600;  
+        color: var(--anthropic-dark);  
+        margin-bottom: 16px;  
+        display: flex;  
+        align-items: center;  
+        gap: 8px;  
+    }  
+  
+    .control-section h3::before {  
+        content: '•';  
+        color: var(--anthropic-orange);  
+        font-weight: bold;  
+    }  
+  
+    .control-group {  
+        margin-bottom: 20px;  
+    }  
+  
+    .control-group label {  
+        display: block;  
+        font-size: 14px;  
+        font-weight: 500;  
+        color: var(--anthropic-dark);  
+        margin-bottom: 8px;  
+    }  
+  
+    .slider-container {  
+        display: flex;  
+        align-items: center;  
+        gap: 12px;  
+    }  
+  
+    .slider-container input[type="range"] {  
+        flex: 1;  
+        height: 4px;  
+        background: var(--anthropic-light-gray);  
+        border-radius: 2px;  
+        outline: none;  
+        -webkit-appearance: none;  
+    }  
+  
+    .slider-container input[type="range"]::-webkit-slider-thumb {  
+        -webkit-appearance: none;  
+        width: 16px;  
+        height: 16px;  
+        background: var(--anthropic-orange);  
+        border-radius: 50%;  
+        cursor: pointer;  
+        transition: all 0.2s ease;  
+    }  
+  
+    .slider-container input[type="range"]::-webkit-slider-thumb:hover {  
+        transform: scale(1.1);  
+        background: #c86641;  
+    }  
+  
+    .slider-container input[type="range"]::-moz-range-thumb {  
+        width: 16px;  
+        height: 16px;  
+        background: var(--anthropic-orange);  
+        border-radius: 50%;  
+        border: none;  
+        cursor: pointer;  
+    }  
+  
+    .value-display {  
+        font-family: 'Courier New', monospace;  
+        font-size: 12px;  
+        color: var(--anthropic-mid-gray);  
+        min-width: 70px;  
+        text-align: right;  
+    }  
+  
+    .color-palette {  
+        display: grid;  
+        grid-template-columns: repeat(4, 1fr);  
+        gap: 8px;  
+        margin-bottom: 16px;  
+    }  
+  
+    .color-swatch {  
+        width: 100%;  
+        aspect-ratio: 1;  
+        border-radius: 8px;  
+        cursor: pointer;  
+        border: 3px solid transparent;  
+        transition: all 0.2s ease;  
+    }  
+  
+    .color-swatch:hover {  
+        transform: scale(1.05);  
+    }  
+  
+    .color-swatch.active {  
+        border-color: var(--anthropic-orange);  
+        box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.2);  
+    }  
+  
+    .button {  
+        width: 100%;  
+        padding: 12px 24px;  
+        border: none;  
+        border-radius: 8px;  
+        background: var(--anthropic-orange);  
+        color: white;  
+        font-family: 'Poppins', sans-serif;  
+        font-size: 14px;  
+        font-weight: 500;  
+        cursor: pointer;  
+        transition: all 0.2s ease;  
+    }  
+  
+    .button:hover {  
+        background: #c86641;  
+        transform: translateY(-1px);  
+        box-shadow: 0 4px 12px rgba(217, 119, 87, 0.3);  
+    }  
+  
+    .canvas-area {  
+        flex: 1;  
+        display: flex;  
+        justify-content: center;  
+        align-items: center;  
+    }  
+  
+    #canvas-container {  
+        position: relative;  
+        background: #000;  
+        border-radius: 12px;  
+        box-shadow: 0 20px 60px rgba(20, 20, 19, 0.2);  
+        overflow: hidden;  
+        cursor: crosshair;  
+    }  
+  
+    .instructions {  
+        font-size: 13px;  
+        color: var(--anthropic-mid-gray);  
+        line-height: 1.5;  
+        background: var(--anthropic-light);  
+        padding: 12px;  
+        border-radius: 8px;  
+        margin-bottom: 16px;  
+    }  
+</style>  
+```  
+  
+</head>  
+<body>  
+    <div class="container">  
+        <div class="sidebar">  
+            <h1>Luminous Flow</h1>  
+            <p class="subtitle">Interactive fluid dynamics. Touch or drag to inject color and motion into the flow.</p>  
+  
+```  
+        <div class="control-section">  
+            <h3>Color Palette</h3>  
+            <div class="color-palette">  
+                <div class="color-swatch active" style="background: #00ffff;" onclick="selectColor(0)"></div>  
+                <div class="color-swatch" style="background: #ff00ff;" onclick="selectColor(1)"></div>  
+                <div class="color-swatch" style="background: #ffff00;" onclick="selectColor(2)"></div>  
+                <div class="color-swatch" style="background: #00ff00;" onclick="selectColor(3)"></div>  
+                <div class="color-swatch" style="background: #ff6600;" onclick="selectColor(4)"></div>  
+                <div class="color-swatch" style="background: #ff0080;" onclick="selectColor(5)"></div>  
+                <div class="color-swatch" style="background: #8000ff;" onclick="selectColor(6)"></div>  
+                <div class="color-swatch" style="background: #ffffff;" onclick="selectColor(7)"></div>  
+            </div>  
+        </div>  
+  
+        <div class="control-section">  
+            <h3>Fluid Properties</h3>  
+              
+            <div class="control-group">  
+                <label>Viscosity</label>  
+                <div class="slider-container">  
+                    <input type="range" id="viscosity" min="0" max="100" step="1" value="10" oninput="updateParam('viscosity', this.value)">  
+                    <span class="value-display" id="viscosity-value">Thin</span>  
+                </div>  
+            </div>  
+  
+            <div class="control-group">  
+                <label>Diffusion</label>  
+                <div class="slider-container">  
+                    <input type="range" id="diffusion" min="0" max="100" step="1" value="20" oninput="updateParam('diffusion', this.value)">  
+                    <span class="value-display" id="diffusion-value">Medium</span>  
+                </div>  
+            </div>  
+  
+            <div class="control-group">  
+                <label>Fade Speed</label>  
+                <div class="slider-container">  
+                    <input type="range" id="fade" min="90" max="99" step="0.5" value="97" oninput="updateParam('fade', this.value)">  
+                    <span class="value-display" id="fade-value">97%</span>  
+                </div>  
+            </div>  
+  
+            <div class="control-group">  
+                <label>Input Strength</label>  
+                <div class="slider-container">  
+                    <input type="range" id="strength" min="10" max="200" step="10" value="80" oninput="updateParam('strength', this.value)">  
+                    <span class="value-display" id="strength-value">80</span>  
+                </div>  
+            </div>  
+        </div>  
+  
+        <div class="control-section">  
+            <h3>Actions</h3>  
+            <div class="instructions">  
+                Drag across the canvas to create swirls. Try different colors and viscosity settings.  
+            </div>  
+            <button class="button" onclick="clearFluid()">Clear Canvas</button>  
+        </div>  
+    </div>  
+  
+    <div class="canvas-area">  
+        <div id="canvas-container"></div>  
+    </div>  
+</div>  
+  
+<script>  
+    // ═══════════════════════════════════════════════════════════════════════  
+    // PARAMETERS  
+    // ═══════════════════════════════════════════════════════════════════════  
+  
+    let params = {  
+        viscosity: 0.00001,  
+        diffusion: 0.00002,  
+        fade: 0.97,  
+        strength: 80,  
+        currentColor: 0  
+    };  
+  
+    const colorPalette = [  
+        [0, 255, 255],    // cyan  
+        [255, 0, 255],    // magenta  
+        [255, 255, 0],    // yellow  
+        [0, 255, 0],      // green  
+        [255, 102, 0],    // orange  
+        [255, 0, 128],    // pink  
+        [128, 0, 255],    // purple  
+        [255, 255, 255]   // white  
+    ];  
+  
+    // ═══════════════════════════════════════════════════════════════════════  
+    // FLUID SIMULATION  
+    // ═══════════════════════════════════════════════════════════════════════  
+  
+    const N = 128;  
+    const SCALE = 4;  
+    const iter = 8;  
+  
+    let vx, vy, vx0, vy0;  
+    let density, density0;  
+  
+    let pmouseX_prev, pmouseY_prev;  
+  
+    function setup() {  
+        let canvas = createCanvas(N * SCALE, N * SCALE);  
+        canvas.parent('canvas-container');  
+          
+        // Initialize fluid arrays  
+        vx = new Array(N * N).fill(0);  
+        vy = new Array(N * N).fill(0);  
+        vx0 = new Array(N * N).fill(0);  
+        vy0 = new Array(N * N).fill(0);  
+          
+        density = [];  
+        density0 = [];  
+        for (let i = 0; i < N * N; i++) {  
+            density[i] = [0, 0, 0];  
+            density0[i] = [0, 0, 0];  
+        }  
+          
+        pmouseX_prev = mouseX;  
+        pmouseY_prev = mouseY;  
+    }  
+  
+    function draw() {  
+        background(0);  
+          
+        // User input  
+        if (mouseIsPressed && mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {  
+            let x = floor(mouseX / SCALE);  
+            let y = floor(mouseY / SCALE);  
+            let px = floor(pmouseX_prev / SCALE);  
+            let py = floor(pmouseY_prev / SCALE);  
+              
+            if (x >= 0 && x < N && y >= 0 && y < N) {  
+                let amountVel = params.strength * 0.5;  
+                let amountDensity = params.strength * 2;  
+                  
+                // Add velocity  
+                let dx = x - px;  
+                let dy = y - py;  
+                vx0[IX(x, y)] += dx * amountVel;  
+                vy0[IX(x, y)] += dy * amountVel;  
+                  
+                // Add density  
+                let color = colorPalette[params.currentColor];  
+                density0[IX(x, y)][0] += color[0] * amountDensity;  
+                density0[IX(x, y)][1] += color[1] * amountDensity;  
+                density0[IX(x, y)][2] += color[2] * amountDensity;  
+            }  
+        }  
+          
+        pmouseX_prev = mouseX;  
+        pmouseY_prev = mouseY;  
+          
+        // Fluid simulation step  
+        velocityStep();  
+        densityStep();  
+          
+        // Render  
+        renderFluid();  
+    }  
+  
+    function velocityStep() {  
+        // Diffuse velocity  
+        diffuse(1, vx0, vx, params.viscosity);  
+        diffuse(2, vy0, vy, params.viscosity);  
+          
+        // Project to make incompressible  
+        project(vx0, vy0, vx, vy);  
+          
+        // Advect velocity  
+        advect(1, vx, vx0, vx0, vy0);  
+        advect(2, vy, vy0, vx0, vy0);  
+          
+        // Project again  
+        project(vx, vy, vx0, vy0);  
+    }  
+  
+    function densityStep() {  
+        // Diffuse density  
+        for (let c = 0; c < 3; c++) {  
+            let dens = density.map(d => d[c]);  
+            let dens0 = density0.map(d => d[c]);  
+            diffuse(0, dens0, dens, params.diffusion);  
+            for (let i = 0; i < N * N; i++) {  
+                density[i][c] = dens[i];  
+                density0[i][c] = dens0[i];  
+            }  
+        }  
+          
+        // Advect density  
+        for (let c = 0; c < 3; c++) {  
+            let dens = density.map(d => d[c]);  
+            let dens0 = density0.map(d => d[c]);  
+            advect(0, dens, dens0, vx, vy);  
+            for (let i = 0; i < N * N; i++) {  
+                density[i][c] = dens[i] * params.fade;  
+                density0[i][c] = 0;  
+            }  
+        }  
+          
+        // Clear velocity additions  
+        vx0.fill(0);  
+        vy0.fill(0);  
+    }  
+  
+    function diffuse(b, x, x0, diff) {  
+        let a = diff * N * N;  
+        linSolve(b, x, x0, a, 1 + 4 * a);  
+    }  
+  
+    function linSolve(b, x, x0, a, c) {  
+        let cRecip = 1.0 / c;  
+        for (let k = 0; k < iter; k++) {  
+            for (let j = 1; j < N - 1; j++) {  
+                for (let i = 1; i < N - 1; i++) {  
+                    x[IX(i, j)] = (x0[IX(i, j)] + a * (  
+                        x[IX(i+1, j)] + x[IX(i-1, j)] +  
+                        x[IX(i, j+1)] + x[IX(i, j-1)]  
+                    )) * cRecip;  
+                }  
+            }  
+            setBnd(b, x);  
+        }  
+    }  
+  
+    function project(velocX, velocY, p, div) {  
+        for (let j = 1; j < N - 1; j++) {  
+            for (let i = 1; i < N - 1; i++) {  
+                div[IX(i, j)] = -0.5 * (  
+                    velocX[IX(i+1, j)] - velocX[IX(i-1, j)] +  
+                    velocY[IX(i, j+1)] - velocY[IX(i, j-1)]  
+                ) / N;  
+                p[IX(i, j)] = 0;  
+            }  
+        }  
+        setBnd(0, div);  
+        setBnd(0, p);  
+        linSolve(0, p, div, 1, 4);  
+          
+        for (let j = 1; j < N - 1; j++) {  
+            for (let i = 1; i < N - 1; i++) {  
+                velocX[IX(i, j)] -= 0.5 * (p[IX(i+1, j)] - p[IX(i-1, j)]) * N;  
+                velocY[IX(i, j)] -= 0.5 * (p[IX(i, j+1)] - p[IX(i, j-1)]) * N;  
+            }  
+        }  
+        setBnd(1, velocX);  
+        setBnd(2, velocY);  
+    }  
+  
+    function advect(b, d, d0, velocX, velocY) {  
+        let dtx = N;  
+        let dty = N;  
+          
+        for (let j = 1; j < N - 1; j++) {  
+            for (let i = 1; i < N - 1; i++) {  
+                let x = i - dtx * velocX[IX(i, j)];  
+                let y = j - dty * velocY[IX(i, j)];  
+                  
+                x = constrain(x, 0.5, N + 0.5);  
+                y = constrain(y, 0.5, N + 0.5);  
+                  
+                let i0 = floor(x);  
+                let i1 = i0 + 1;  
+                let j0 = floor(y);  
+                let j1 = j0 + 1;  
+                  
+                let s1 = x - i0;  
+                let s0 = 1 - s1;  
+                let t1 = y - j0;  
+                let t0 = 1 - t1;  
+                  
+                d[IX(i, j)] =  
+                    s0 * (t0 * d0[IX(i0, j0)] + t1 * d0[IX(i0, j1)]) +  
+                    s1 * (t0 * d0[IX(i1, j0)] + t1 * d0[IX(i1, j1)]);  
+            }  
+        }  
+        setBnd(b, d);  
+    }  
+  
+    function setBnd(b, x) {  
+        for (let i = 1; i < N - 1; i++) {  
+            x[IX(i, 0)] = b === 2 ? -x[IX(i, 1)] : x[IX(i, 1)];  
+            x[IX(i, N-1)] = b === 2 ? -x[IX(i, N-2)] : x[IX(i, N-2)];  
+        }  
+        for (let j = 1; j < N - 1; j++) {  
+            x[IX(0, j)] = b === 1 ? -x[IX(1, j)] : x[IX(1, j)];  
+            x[IX(N-1, j)] = b === 1 ? -x[IX(N-2, j)] : x[IX(N-2, j)];  
+        }  
+          
+        x[IX(0, 0)] = 0.5 * (x[IX(1, 0)] + x[IX(0, 1)]);  
+        x[IX(0, N-1)] = 0.5 * (x[IX(1, N-1)] + x[IX(0, N-2)]);  
+        x[IX(N-1, 0)] = 0.5 * (x[IX(N-2, 0)] + x[IX(N-1, 1)]);  
+        x[IX(N-1, N-1)] = 0.5 * (x[IX(N-2, N-1)] + x[IX(N-1, N-2)]);  
+    }  
+  
+    function IX(x, y) {  
+        x = constrain(x, 0, N-1);  
+        y = constrain(y, 0, N-1);  
+        return x + y * N;  
+    }  
+  
+    function renderFluid() {  
+        loadPixels();  
+        for (let j = 0; j < N; j++) {  
+            for (let i = 0; i < N; i++) {  
+                let d = density[IX(i, j)];  
+                  
+                for (let dy = 0; dy < SCALE; dy++) {  
+                    for (let dx = 0; dx < SCALE; dx++) {  
+                        let px = (i * SCALE + dx);  
+                        let py = (j * SCALE + dy);  
+                        let pix = (px + py * width) * 4;  
+                          
+                        pixels[pix] = d[0];  
+                        pixels[pix + 1] = d[1];  
+                        pixels[pix + 2] = d[2];  
+                        pixels[pix + 3] = 255;  
+                    }  
+                }  
+            }  
+        }  
+        updatePixels();  
+    }  
+  
+    // ═══════════════════════════════════════════════════════════════════════  
+    // UI HANDLERS  
+    // ═══════════════════════════════════════════════════════════════════════  
+  
+    function updateParam(paramName, value) {  
+        if (paramName === 'viscosity') {  
+            params.viscosity = value / 1000000;  
+            let label = value < 30 ? 'Thin' : value < 70 ? 'Medium' : 'Thick';  
+            document.getElementById('viscosity-value').textContent = label;  
+        } else if (paramName === 'diffusion') {  
+            params.diffusion = value / 500000;  
+            let label = value < 30 ? 'Low' : value < 70 ? 'Medium' : 'High';  
+            document.getElementById('diffusion-value').textContent = label;  
+        } else if (paramName === 'fade') {  
+            params.fade = parseFloat(value) / 100;  
+            document.getElementById('fade-value').textContent = value + '%';  
+        } else if (paramName === 'strength') {  
+            params.strength = parseInt(value);  
+            document.getElementById('strength-value').textContent = value;  
+        }  
+    }  
+  
+    function selectColor(index) {  
+        params.currentColor = index;  
+        document.querySelectorAll('.color-swatch').forEach((el, i) => {  
+            el.classList.toggle('active', i === index);  
+        });  
+    }  
+  
+    function clearFluid() {  
+        density = [];  
+        density0 = [];  
+        for (let i = 0; i < N * N; i++) {  
+            density[i] = [0, 0, 0];  
+            density0[i] = [0, 0, 0];  
+        }  
+        vx.fill(0);  
+        vy.fill(0);  
+        vx0.fill(0);  
+        vy0.fill(0);  
+    }  
+</script>  
+```  
+  
+</body>  
+</html>  
